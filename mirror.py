@@ -131,7 +131,10 @@ def mirror_release(repo, source, existing, temp_root):
         if name in ("", ".", "..") or Path(name).name != name or "\\" in name:
             raise ValueError(f"Unsafe asset name: {name!r}")
         current = target_assets.get(name)
-        if current and current["size"] == asset["size"]:
+        if (
+            current and current["size"] == asset["size"]
+            and (not asset.get("digest") or current.get("digest") == asset["digest"])
+        ):
             continue
         with tempfile.TemporaryDirectory(dir=temp_root) as directory:
             path = Path(directory) / name
