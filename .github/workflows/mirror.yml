@@ -1,4 +1,4 @@
-name: Sync Storytold forks and releases
+name: Sync upstream forks and releases
 
 on:
   schedule:

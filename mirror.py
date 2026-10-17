@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync Storytold forks and mirror new upstream releases into them."""
+"""Sync selected forks and mirror new upstream releases into them."""
 
 import argparse
 import hashlib
@@ -19,8 +19,14 @@ REPOSITORIES = (
     "craft-common-actions", "designcraft", "photocraft", "pdfcraft",
     "filmcraft", "figcraft", "vectorcraft", "effectcraft", "deckcraft",
     "lightcraft", "cadcraft", "gridcraft", "soundcraft", "wordcraft",
-    "craft-launcher", "artcraft", "craft-fonts",
+    "craft-launcher", "artcraft", "craft-fonts", "OCTR-NitroFueled-PC",
 )
+
+PARENTS = {"OCTR-NitroFueled-PC": "Ryu7w7/OCTR-NitroFueled-PC"}
+
+
+def parent_repo(repo):
+    return PARENTS.get(repo, f"storytold/{repo}")
 
 
 def gh(*args, payload=None):
@@ -55,7 +61,7 @@ def ensure_tag(repo, tag):
     except RuntimeError as error:
         if "404" not in str(error):
             raise
-    source = json.loads(gh("api", f"repos/storytold/{repo}/git/ref/tags/{encoded}"))
+    source = json.loads(gh("api", f"repos/{parent_repo(repo)}/git/ref/tags/{encoded}"))
     payload = {"ref": f"refs/tags/{tag}", "sha": source["object"]["sha"]}
     try:
         post_json(f"repos/leomoon/{repo}/git/refs", payload)
@@ -64,7 +70,7 @@ def ensure_tag(repo, tag):
         if source["object"]["type"] != "tag":
             raise
         tag_object = json.loads(
-            gh("api", f"repos/storytold/{repo}/git/tags/{payload['sha']}")
+            gh("api", f"repos/{parent_repo(repo)}/git/tags/{payload['sha']}")
         )
         if tag_object["object"]["type"] != "commit":
             raise
@@ -97,7 +103,7 @@ def download_asset(asset, path):
     for attempt in range(3):
         try:
             request = urllib.request.Request(
-                url, headers={"User-Agent": "storytold-release-mirror"}
+                url, headers={"User-Agent": "github-fork-release-mirror"}
             )
             hasher = hashlib.sha256() if expected_hash else None
             size = 0
@@ -170,7 +176,7 @@ def main():
             continue
         try:
             source_releases = [
-                release for release in list_releases(f"storytold/{repo}")
+                release for release in list_releases(parent_repo(repo))
                 if release.get("published_at") and parse_time(release["published_at"]) > since
             ]
             if not source_releases:
