@@ -20,9 +20,18 @@ REPOSITORIES = (
     "filmcraft", "figcraft", "vectorcraft", "effectcraft", "deckcraft",
     "lightcraft", "cadcraft", "gridcraft", "soundcraft", "wordcraft",
     "craft-launcher", "artcraft", "craft-fonts", "OCTR-NitroFueled-PC",
+    "solidcraft", "3x-ui", "metube", "easy-markdown-editor",
+    "Microsoft-Activation-Scripts",
 )
 
-PARENTS = {"OCTR-NitroFueled-PC": "Ryu7w7/OCTR-NitroFueled-PC"}
+PARENTS = {
+    "OCTR-NitroFueled-PC": "Ryu7w7/OCTR-NitroFueled-PC",
+    "solidcraft": "tangency-labs/solidcraft",
+    "3x-ui": "MHSanaei/3x-ui",
+    "metube": "alexta69/metube",
+    "easy-markdown-editor": "Ionaru/easy-markdown-editor",
+    "Microsoft-Activation-Scripts": "massgravel/Microsoft-Activation-Scripts",
+}
 
 
 def parent_repo(repo):
