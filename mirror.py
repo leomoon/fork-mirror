@@ -157,7 +157,7 @@ def mirror_release(repo, source, existing, temp_root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--since", required=True, help="Only mirror releases published after this UTC timestamp")
+    parser.add_argument("--since", required=True, help="Only mirror releases published on or after this UTC timestamp")
     parser.add_argument("--sync-only", action="store_true", help="Sync branches without mirroring releases")
     parser.add_argument("--temp-dir", type=Path, default=Path(__file__).resolve().parent / "tmp")
     args = parser.parse_args()
@@ -177,7 +177,7 @@ def main():
         try:
             source_releases = [
                 release for release in list_releases(parent_repo(repo))
-                if release.get("published_at") and parse_time(release["published_at"]) > since
+                if release.get("published_at") and parse_time(release["published_at"]) >= since
             ]
             if not source_releases:
                 continue
