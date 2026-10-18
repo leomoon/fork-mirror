@@ -21,7 +21,7 @@ REPOSITORIES = (
     "lightcraft", "cadcraft", "gridcraft", "soundcraft", "wordcraft",
     "craft-launcher", "artcraft", "craft-fonts", "OCTR-NitroFueled-PC",
     "solidcraft", "3x-ui", "metube", "easy-markdown-editor",
-    "Microsoft-Activation-Scripts",
+    "Microsoft-Activation-Scripts", "Ryty",
 )
 
 PARENTS = {
@@ -31,6 +31,7 @@ PARENTS = {
     "metube": "alexta69/metube",
     "easy-markdown-editor": "Ionaru/easy-markdown-editor",
     "Microsoft-Activation-Scripts": "massgravel/Microsoft-Activation-Scripts",
+    "Ryty": "aarvsn/Ryty",
 }
 
 
