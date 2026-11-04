@@ -10,7 +10,7 @@ import tempfile
 import time
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -199,10 +199,15 @@ def mirror_release(repo, source, existing, temp_root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--since", required=True, help="Only mirror releases published on or after this UTC timestamp")
+    parser.add_argument("--recent-days", type=int, help="Also limit completed-release checks to this many recent days")
     parser.add_argument("--sync-only", action="store_true", help="Sync branches without mirroring releases")
     parser.add_argument("--temp-dir", type=Path, default=Path(__file__).resolve().parent / "tmp")
     args = parser.parse_args()
     since = parse_time(args.since)
+    if args.recent_days is not None:
+        if args.recent_days < 1:
+            parser.error("--recent-days must be at least 1")
+        since = max(since, datetime.now(timezone.utc) - timedelta(days=args.recent_days))
     if not args.sync_only:
         args.temp_dir.mkdir(parents=True, exist_ok=True)
     failures = []
@@ -216,15 +221,22 @@ def main():
         if args.sync_only:
             continue
         try:
-            source_releases = [
-                release for release in list_releases(parent_repo(repo))
-                if release.get("published_at") and parse_time(release["published_at"]) >= since
-            ]
-            if not source_releases:
-                continue
             fork_releases = {
                 r["tag_name"]: r for r in list_releases(f"leomoon/{repo}")
             }
+            draft_tags = {
+                tag for tag, release in fork_releases.items() if release.get("draft")
+            }
+            source_releases = [
+                release for release in list_releases(parent_repo(repo))
+                if release["tag_name"] in draft_tags
+                or (
+                    release.get("published_at")
+                    and parse_time(release["published_at"]) >= since
+                )
+            ]
+            if not source_releases:
+                continue
         except Exception as error:
             failures.append(f"List {repo} releases: {error}")
             print(failures[-1], file=sys.stderr, flush=True)
