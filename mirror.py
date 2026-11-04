@@ -154,6 +154,18 @@ def download_asset(asset, path):
     raise RuntimeError(f"{asset['name']}: {last_error}")
 
 
+def release_complete(source, target):
+    if not target or target.get("draft"):
+        return False
+    target_assets = {asset["name"]: asset for asset in target.get("assets", [])}
+    return all(
+        (current := target_assets.get(asset["name"]))
+        and current["size"] == asset["size"]
+        and (not asset.get("digest") or current.get("digest") == asset["digest"])
+        for asset in source.get("assets", [])
+    )
+
+
 def mirror_release(repo, source, existing, temp_root):
     tag = source["tag_name"]
     ensure_tag(repo, tag)
@@ -218,9 +230,13 @@ def main():
             print(failures[-1], file=sys.stderr, flush=True)
             continue
         for release in sorted(source_releases, key=lambda r: r["published_at"]):
+            existing = fork_releases.get(release["tag_name"])
+            if release_complete(release, existing):
+                print(f"Already mirrored {repo}/{release['tag_name']}", flush=True)
+                continue
             try:
                 uploaded = mirror_release(
-                    repo, release, fork_releases.get(release["tag_name"]), args.temp_dir
+                    repo, release, existing, args.temp_dir
                 )
                 print(
                     f"Mirrored {repo}/{release['tag_name']} "
