@@ -41,14 +41,30 @@ def parent_repo(repo):
     return PARENTS.get(repo, f"storytold/{repo}")
 
 
-def gh(*args, payload=None):
-    result = subprocess.run(
-        ["gh", *args], input=json.dumps(payload) if payload is not None else None,
-        capture_output=True, text=True, check=False,
-    )
-    if result.returncode:
-        raise RuntimeError(result.stderr.strip() or result.stdout.strip())
-    return result.stdout
+def gh(*args, payload=None, retries=0):
+    for attempt in range(retries + 1):
+        result = subprocess.run(
+            ["gh", *args], input=json.dumps(payload) if payload is not None else None,
+            capture_output=True, text=True, check=False,
+        )
+        if not result.returncode:
+            return result.stdout
+        error = result.stderr.strip() or result.stdout.strip()
+        transient = (
+            "HTTP 5" in error
+            or "HTTP 429" in error
+            or "secondary rate limit" in error.lower()
+            or ("HTTP 404" in error and "uploads.github.com" in error)
+        )
+        if not transient or attempt == retries:
+            raise RuntimeError(error)
+        delay = 5 * 2 ** attempt
+        print(
+            f"Transient GitHub error; retrying in {delay} seconds "
+            f"({attempt + 1}/{retries}): {error}",
+            file=sys.stderr, flush=True,
+        )
+        time.sleep(delay)
 
 
 def list_releases(repo):
@@ -157,10 +173,11 @@ def mirror_release(repo, source, existing, temp_root):
         with tempfile.TemporaryDirectory(dir=temp_root) as directory:
             path = Path(directory) / name
             download_asset(asset, path)
-            command = ["release", "upload", tag, str(path), "-R", f"leomoon/{repo}"]
-            if current:
-                command.append("--clobber")
-            gh(*command)
+            command = [
+                "release", "upload", tag, str(path), "-R", f"leomoon/{repo}",
+                "--clobber",
+            ]
+            gh(*command, retries=4)
             uploaded += 1
     if target.get("draft"):
         gh("release", "edit", tag, "-R", f"leomoon/{repo}", "--draft=false")
@@ -179,7 +196,7 @@ def main():
     failures = []
     for repo in REPOSITORIES:
         try:
-            gh("repo", "sync", f"leomoon/{repo}")
+            gh("repo", "sync", f"leomoon/{repo}", retries=4)
             print(f"Synced leomoon/{repo}", flush=True)
         except Exception as error:
             failures.append(f"Sync leomoon/{repo}: {error}")
