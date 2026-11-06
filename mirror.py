@@ -213,7 +213,7 @@ def main():
     failures = []
     for repo in REPOSITORIES:
         try:
-            gh("repo", "sync", f"leomoon/{repo}", retries=4)
+            gh("repo", "sync", f"leomoon/{repo}", "--force", retries=4)
             print(f"Synced leomoon/{repo}", flush=True)
         except Exception as error:
             failures.append(f"Sync leomoon/{repo}: {error}")
