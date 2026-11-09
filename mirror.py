@@ -128,7 +128,7 @@ def download_asset(asset, path):
     digest = asset.get("digest") or ""
     expected_hash = digest.partition(":")[2] if digest.startswith("sha256:") else None
     last_error = None
-    for attempt in range(3):
+    for attempt in range(5):
         try:
             request = urllib.request.Request(
                 url, headers={"User-Agent": "github-fork-release-mirror"}
@@ -149,8 +149,14 @@ def download_asset(asset, path):
         except Exception as error:
             last_error = error
             path.unlink(missing_ok=True)
-            if attempt < 2:
-                time.sleep(2 ** attempt)
+            if attempt < 4:
+                delay = 2 ** (attempt + 1)
+                print(
+                    f"Asset download failed; retrying in {delay} seconds "
+                    f"({attempt + 1}/4): {asset['name']}: {error}",
+                    file=sys.stderr, flush=True,
+                )
+                time.sleep(delay)
     raise RuntimeError(f"{asset['name']}: {last_error}")
 
 
