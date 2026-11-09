@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync selected forks and mirror new upstream releases into them."""
+"""Sync selected mirror_<upstream-name> forks and mirror new upstream releases."""
 
 import argparse
 import hashlib
