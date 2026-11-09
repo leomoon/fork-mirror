@@ -41,6 +41,10 @@ def parent_repo(repo):
     return PARENTS.get(repo, f"storytold/{repo}")
 
 
+def mirror_repo(repo):
+    return f"mirror_{repo}"
+
+
 def gh(*args, payload=None, retries=0):
     for attempt in range(retries + 1):
         result = subprocess.run(
@@ -84,7 +88,7 @@ def parse_time(value):
 def ensure_tag(repo, tag):
     encoded = urllib.parse.quote(tag, safe="")
     try:
-        gh("api", f"repos/leomoon/{repo}/git/ref/tags/{encoded}")
+        gh("api", f"repos/leomoon/{mirror_repo(repo)}/git/ref/tags/{encoded}")
         return
     except RuntimeError as error:
         if "404" not in str(error):
@@ -92,7 +96,7 @@ def ensure_tag(repo, tag):
     source = json.loads(gh("api", f"repos/{parent_repo(repo)}/git/ref/tags/{encoded}"))
     payload = {"ref": f"refs/tags/{tag}", "sha": source["object"]["sha"]}
     try:
-        post_json(f"repos/leomoon/{repo}/git/refs", payload)
+        post_json(f"repos/leomoon/{mirror_repo(repo)}/git/refs", payload)
     except RuntimeError:
         # A signed tag object may not yet be in the fork's object store.
         if source["object"]["type"] != "tag":
@@ -103,12 +107,12 @@ def ensure_tag(repo, tag):
         if tag_object["object"]["type"] != "commit":
             raise
         payload["sha"] = tag_object["object"]["sha"]
-        post_json(f"repos/leomoon/{repo}/git/refs", payload)
+        post_json(f"repos/leomoon/{mirror_repo(repo)}/git/refs", payload)
 
 
 def create_draft(repo, release):
     return post_json(
-        f"repos/leomoon/{repo}/releases",
+        f"repos/leomoon/{mirror_repo(repo)}/releases",
         {
             "tag_name": release["tag_name"],
             "name": release.get("name") or "",
@@ -192,13 +196,13 @@ def mirror_release(repo, source, existing, temp_root):
             path = Path(directory) / name
             download_asset(asset, path)
             command = [
-                "release", "upload", tag, str(path), "-R", f"leomoon/{repo}",
+                "release", "upload", tag, str(path), "-R", f"leomoon/{mirror_repo(repo)}",
                 "--clobber",
             ]
             gh(*command, retries=4)
             uploaded += 1
     if target.get("draft"):
-        gh("release", "edit", tag, "-R", f"leomoon/{repo}", "--draft=false")
+        gh("release", "edit", tag, "-R", f"leomoon/{mirror_repo(repo)}", "--draft=false")
     return uploaded
 
 
@@ -219,16 +223,16 @@ def main():
     failures = []
     for repo in REPOSITORIES:
         try:
-            gh("repo", "sync", f"leomoon/{repo}", "--force", retries=4)
-            print(f"Synced leomoon/{repo}", flush=True)
+            gh("repo", "sync", f"leomoon/{mirror_repo(repo)}", "--force", retries=4)
+            print(f"Synced leomoon/{mirror_repo(repo)}", flush=True)
         except Exception as error:
-            failures.append(f"Sync leomoon/{repo}: {error}")
+            failures.append(f"Sync leomoon/{mirror_repo(repo)}: {error}")
             print(failures[-1], file=sys.stderr, flush=True)
         if args.sync_only:
             continue
         try:
             fork_releases = {
-                r["tag_name"]: r for r in list_releases(f"leomoon/{repo}")
+                r["tag_name"]: r for r in list_releases(f"leomoon/{mirror_repo(repo)}")
             }
             draft_tags = {
                 tag for tag, release in fork_releases.items() if release.get("draft")
