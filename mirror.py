@@ -22,7 +22,7 @@ REPOSITORIES = (
     "craft-launcher", "artcraft", "craft-fonts", "OCTR-NitroFueled-PC",
     "solidcraft", "3x-ui", "metube", "easy-markdown-editor",
     "Microsoft-Activation-Scripts", "Ryty", "AnyPS5",
-    "texturecraft", "materialcraft", "craft-anything",
+    "texturecraft", "materialcraft", "craft-anything", "anicraft",
 )
 
 PARENTS = {
