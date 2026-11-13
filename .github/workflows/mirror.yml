@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: '17 10 * * *'
   workflow_dispatch:
+    inputs:
+      full_reconciliation:
+        description: Mirror every release since the configured cutoff
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -23,4 +29,9 @@ jobs:
       - name: Sync forks and mirror new releases
         env:
           GH_TOKEN: ${{ secrets.MIRROR_TOKEN }}
-        run: python3 mirror.py --since 2026-10-10T00:00:00Z --recent-days 14
+        run: |
+          if [[ "${{ inputs.full_reconciliation }}" == "true" ]]; then
+            python3 mirror.py --since 2026-10-10T00:00:00Z
+          else
+            python3 mirror.py --since 2026-10-10T00:00:00Z --recent-days 14
+          fi

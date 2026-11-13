@@ -22,7 +22,7 @@ REPOSITORIES = (
     "craft-launcher", "artcraft", "craft-fonts", "OCTR-NitroFueled-PC",
     "solidcraft", "3x-ui", "metube", "easy-markdown-editor",
     "Microsoft-Activation-Scripts", "Ryty", "AnyPS5",
-    "texturecraft", "materialcraft", "craft-anything", "anicraft",
+    "texturecraft", "materialcraft", "craft-anything", "anicraft", "mailcraft",
 )
 
 PARENTS = {
@@ -34,6 +34,7 @@ PARENTS = {
     "Microsoft-Activation-Scripts": "massgravel/Microsoft-Activation-Scripts",
     "Ryty": "aarvsn/Ryty",
     "AnyPS5": "boykopovar/AnyPS5",
+    "mailcraft": "UCS-Care-Group/mailcraft",
 }
 
 
