@@ -23,6 +23,7 @@ REPOSITORIES = (
     "solidcraft", "3x-ui", "metube", "easy-markdown-editor",
     "Microsoft-Activation-Scripts", "Ryty", "AnyPS5",
     "texturecraft", "materialcraft", "craft-anything", "anicraft", "mailcraft",
+    "fontcraft", "loopcraft",
 )
 
 PARENTS = {
