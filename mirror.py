@@ -23,7 +23,7 @@ REPOSITORIES = (
     "solidcraft", "3x-ui", "metube", "easy-markdown-editor",
     "Microsoft-Activation-Scripts", "Ryty", "AnyPS5",
     "texturecraft", "materialcraft", "craft-anything", "anicraft", "mailcraft",
-    "fontcraft", "loopcraft",
+    "fontcraft", "loopcraft", "tailremote",
 )
 
 PARENTS = {
@@ -36,6 +36,7 @@ PARENTS = {
     "Ryty": "aarvsn/Ryty",
     "AnyPS5": "boykopovar/AnyPS5",
     "mailcraft": "UCS-Care-Group/mailcraft",
+    "tailremote": "LewisOrton/tailremote",
 }
 
 
