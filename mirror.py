@@ -4,6 +4,7 @@
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -166,6 +167,21 @@ def download_asset(asset, path):
     raise RuntimeError(f"{asset['name']}: {last_error}")
 
 
+def stable_release(release):
+    if release.get("draft") or release.get("prerelease") or not release.get("published_at"):
+        return False
+    # Some upstreams publish experimental builds without setting prerelease=true.
+    experimental = re.compile(
+        r"(?:^|[^a-z])(?:nightly|alpha|beta|rc|pre|preview|dev|devel|development|"
+        r"snapshot|canary|experimental|test|testing|unstable|untagged|release[ _-]*candidate)"
+        r"(?=$|[^a-z])",
+        re.IGNORECASE,
+    )
+    return not any(
+        experimental.search(release.get(field) or "") for field in ("tag_name", "name")
+    )
+
+
 def release_complete(source, target):
     if not target or target.get("draft"):
         return False
@@ -241,10 +257,10 @@ def main():
             }
             source_releases = [
                 release for release in list_releases(parent_repo(repo))
-                if release["tag_name"] in draft_tags
-                or (
-                    release.get("published_at")
-                    and parse_time(release["published_at"]) >= since
+                if stable_release(release)
+                and (
+                    release["tag_name"] in draft_tags
+                    or parse_time(release["published_at"]) >= since
                 )
             ]
             if not source_releases:

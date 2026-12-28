@@ -4,6 +4,8 @@ This private repository runs a daily GitHub Actions workflow that fast forwards 
 
 When adding a mirror, create or reuse `leomoon/mirror_<upstream-name>`, not `leomoon/<upstream-name>`. Add the unprefixed upstream name to `REPOSITORIES`; `mirror_repo()` adds the required target prefix. Add a `PARENTS` entry whenever the upstream is not `storytold/<upstream-name>`.
 
+Only stable releases are copied, including during full reconciliations and draft recovery. Upstream drafts, GitHub prereleases, and releases whose tags or titles indicate nightly, alpha, beta, RC, preview, development, snapshot, canary, experimental, test, unstable, or untagged builds are skipped. Previously mirrored releases are retained.
+
 The workflow runs at 10:17 UTC and can also be started from the Actions tab. It uses the `MIRROR_TOKEN` repository secret to write to the forks. A failed run leaves any partly copied release as a draft and retries it on the next run. Default branches are force-synced, so any fork-only commits on them are discarded to keep every mirror identical to its upstream.
 
 GitHub Actions is disabled in the 35 target forks so mirrored pushes and releases do not run their CI, build, or Pages workflows. Keep Actions enabled in this automation repository. Re-enable Actions in a fork if it needs its own checks or publishing workflows.
